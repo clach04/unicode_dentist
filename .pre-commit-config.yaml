@@ -56,15 +56,17 @@ repos:
   - repo: local
     # Manually install https://github.com/astral-sh/ruff rather than using download repos
     hooks:
-      # Lint at pre-push: the enforcement gate. Rules are allowlisted in
-      # ruff.toml [lint] select so py2-breaking and churn rules are excluded.
+      # Lint at pre-push: the enforcement gate.
+      # Rules are an explicit allowlist in ruff.toml [lint] select, not ruff's
+      # defaults - see the comments there for which rules are excluded and why
+      # (py2-breaking UP004/UP009, plus churn UP031/SIM115).
       - id: lint-py
         name: Lint (py)
         stages: [pre-push]
         language: system
         entry: ruff check
         types: [python]
-      - id: ruff-format-fix  # currently a test, not to be enforced yet
+      - id: ruff-format-fix  # auto-formats; pre-push so it cannot mutate tested code at commit
         name: ruff-format-fix (py)
         stages: [pre-push]
         language: system
@@ -72,7 +74,7 @@ repos:
         #files: ^src/
         #files: *.py
         types: [python]
-      - id: ruff-format-check  # currently a test, not to be enforced yet
+      - id: ruff-format-check  # blocking check at commit; fixer for it runs at pre-push
         name: ruff-format-check (py)
         language: system
         entry: ruff format --check

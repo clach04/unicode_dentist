@@ -9,11 +9,30 @@ quote-style = "single"
 exclude = ["README.md"]
 
 [lint]
-# Deliberately an allowlist, not ruff's defaults. ruff's lowest target-version
-# is py37, so it cannot know these files still support Python 2.7 and will
-# propose py2-breaking fixes: UP004 (class X(object) -> class X: makes an
-# old-style class under py2) and UP009 (dropping the utf-8 coding line).
-# UP031/SIM115 are style/resource churn on already-tested code - left out.
-# These are the real-bug rules: unused imports/vars, no-op expressions,
-# bad env var defaults, plus import sorting.
+# Deliberately an allowlist, not ruff's defaults. ruff's lowest supported
+# target-version is py37, so it cannot know these files still carry Python 2.7
+# support via IS_PY2 branches, and its defaults propose py2-breaking "safe"
+# fixes. Rules are added here one at a time, on purpose.
+#
+# Selected (real bugs, not style):
+#   I001    - unsorted imports (kept: import order matters for readability)
+#   F401    - unused import (caught a live crash: `import cgi` on py3.13+)
+#   F841    - unused local variable (often signals an unfinished edit)
+#   B018    - useless expression / no-op statement (likely a missing assignment)
+#   PLW1508 - invalid env var default (bool where str expected)
+#
+# Excluded on purpose:
+#   UP004 - "class X(object) -> class X:". Classified as a safe fix, but under
+#           Python 2 that silently becomes an OLD-STYLE class: different MRO,
+#           no descriptors, no properties. Would be a live regression.
+#   UP009 - "UTF-8 encoding declaration is unnecessary". Removing the
+#           `# -*- coding: utf-8 -*-` line breaks Python 2 on any file that
+#           contains non-ASCII bytes (asciinator.py certainly does).
+#   UP031 - "%s" % x -> "{}".format(x). Pure style migration, zero behaviour
+#           change, and ruff itself flags it as needing --unsafe-fixes.
+#   SIM115 - "use a context manager for opening files". Genuine resource
+#           hygiene, but it means rewriting 9 call sites in code that manages
+#           file handles deliberately. Churn on already-tested code.
+#
+# Do not re-enable ruff's defaults wholesale without re-checking the above.
 select = ["I001", "F401", "F841", "B018", "PLW1508"]
