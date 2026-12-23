@@ -41,3 +41,9 @@ exclude = ["README.md"]
 #
 # Do not re-enable ruff's defaults wholesale without re-checking the above.
 select = ["I001", "F401", "F841", "B018", "PLW1508"]
+
+# Rule exceptions go inline as `# noqa: RULE - reason`, not by dropping the rule
+# from select. One deliberate case so far:
+#   asciinator.py PLW1508 - os.environ.get('NO_HTML', True) uses a bool
+#   sentinel. A string default would have to be '1', which reads worse and
+#   behaves the same; the bool is clearer. Keep the noqa, do not "fix" it.

@@ -99,7 +99,7 @@ if os.environ.get('USE_HTML'):
     global_mappings_dict['\xa0'] = '&nbsp;'  # 'NO-BREAK SPACE' (U+00A0)
     global_mappings_dict['\u202f'] = '&nbsp;'  # Narrow No-Break Space (NNBSP) (U+202F)
     # global_mappings_dict[] =
-elif os.environ.get('NO_HTML', True):
+elif os.environ.get('NO_HTML', True):  # noqa: PLW1508 - bool sentinel reads clearer than '1'
     global_mappings_dict['©'] = '(c)'  #  00A9  COPYRIGHT SIGN
     global_mappings_dict['®'] = '(R)'  # 00AE  REGISTERED SIGN
     global_mappings_dict['™'] = '(TM)'  # TRADE MARK SIGN (U+2122)
