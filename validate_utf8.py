@@ -54,7 +54,7 @@ def walker(
     def process_file_function(full_path, extra_params_dict=None)
         extra_params_dict = extra_params_dict or {}
     """
-    extra_params_dict or {}
+    extra_params_dict = extra_params_dict or {}
     if tqdm:  # can not perform bool conditional on "t" :-( ; TypeError: bool() undefined when iterable == total == None
         # t = tqdm.tqdm()
         t = tqdm.tqdm(desc='Walking files', unit=' files', ascii=True)  # progress bar
