@@ -189,4 +189,3 @@ ASCII-only content for anything new. After editing, sanity check with:
 
 If `git diff` shows unrelated Euro / Copyright lines changing, the round trip corrupted the file - restore it with
 `git checkout -- README.md` and redo the edit byte safely.
-
