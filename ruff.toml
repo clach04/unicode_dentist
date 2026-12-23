@@ -30,6 +30,11 @@ exclude = ["README.md"]
 #           contains non-ASCII bytes (asciinator.py certainly does).
 #   UP031 - "%s" % x -> "{}".format(x). Pure style migration, zero behaviour
 #           change, and ruff itself flags it as needing --unsafe-fixes.
+#   UP032 - "{}".format(x) -> f-string. f-strings are Python 3.6+; % is the
+#           only style that works on every version this code targets. The
+#           codebase is uniformly %-formatted (36 sites, zero .format() and
+#           zero f-strings), so this is a deliberate, consistent choice - do
+#           not let a tool mass-convert it.
 #   SIM115 - "use a context manager for opening files". Genuine resource
 #           hygiene, but it means rewriting 9 call sites in code that manages
 #           file handles deliberately. Churn on already-tested code.
