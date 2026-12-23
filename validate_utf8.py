@@ -94,9 +94,7 @@ def per_file_function_callback(full_path, extra_params_dict=None):
     # potentiall ignore git (TODO hg, svn, ...) irrespective of `ignore_directory_list`
     # git_dir = os.sep + '.git' + os.sep  # just to be sure?
     # Take a look at https://geoff.greer.fm/2016/09/26/ignore/ .ignore file
-    ignore_directory_list = extra_params_dict.get(
-        'ignore_directory_list', []
-    )  # list of full directory name (not an extract)
+    ignore_directory_list = extra_params_dict.get('ignore_directory_list', [])  # list of full directory name (not an extract)
     for x in ignore_directory_list:
         tmp_name = os.sep + x + os.sep  # only match whole directory path rather than a fragment
         if tmp_name in full_path:
@@ -252,9 +250,7 @@ def main(argv=None):
         if alive_progress:
             # currently py3 only, TODO look to add calls to older alive_progress.alive_bar() API
             # also crappy Windows support out of box
-            filenames = alive_progress.alive_it(
-                filenames
-            )  # progress bar - NOTE needs min version 2, which means Python3 only
+            filenames = alive_progress.alive_it(filenames)  # progress bar - NOTE needs min version 2, which means Python3 only
         elif tqdm:
             # filenames = tqdm.tqdm(filenames)  # progress bar
             filenames = tqdm.tqdm(filenames, desc='Checking list', unit=' files', ascii=True)  # progress bar

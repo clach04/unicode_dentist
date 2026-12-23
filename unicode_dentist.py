@@ -137,9 +137,7 @@ def find_non_ascii(line_obj, expected_encoding=None, filename=None):
                     if IS_PY2:
                         result.append('%s:%d: %3d %s @ %d' % (filename, line_count, ord(x), x, data_count))
                     else:
-                        result.append(
-                            '%s:%d: %3d %s @ %d' % (filename, line_count, x, x, data_count)
-                        )  # TODO chr(x) before count
+                        result.append('%s:%d: %3d %s @ %d' % (filename, line_count, x, x, data_count))  # TODO chr(x) before count
                     result.append(repr(line))
                     if IS_PY2:
                         result.append(line)

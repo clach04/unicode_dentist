@@ -42,9 +42,7 @@ def treat_as_cp1252_handler(e):
         # print('problem bytes %r' % problem_bytes)
         if match_git_output:
             # NOTE doesn't actually get here, exception handlers not supported in 2.7
-            hex_representation = ''.join(
-                hex(single_byte) for single_byte in problem_bytes
-            )  # quick and dirty gex multiple 0x...
+            hex_representation = ''.join(hex(single_byte) for single_byte in problem_bytes)  # quick and dirty gex multiple 0x...
             # replacement_character = hex_representation.replace('0x', '\\x')  # the way Python3 handles it above
             replacement_character = '<%s>' % hex_representation.replace('0x', '')  # the way git handles it
         else:

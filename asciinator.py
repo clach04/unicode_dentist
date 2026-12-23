@@ -72,7 +72,7 @@ global_mappings_dict = {
     '\u2026': '...',  # U+2026  a horizontal ellipsis
     '\u2192': '->',  # U+2192  Rightwards Arrow
     '\u2197': 'FIXME_NEA_U+2197',  # U+2197  North East Arrow
-    '\u22C5': '.',  # U+22C5 Dot Operator
+    '\u22c5': '.',  # U+22C5 Dot Operator
     '\u23bf': 'L',  # U+23bf Dentistry Symbol Light Vertical and Bottom Right  # TODO consider "+"?
     '\u2500': '-',  # U+2500 Box Drawings Light Horizontal
     '\u2502': '|',  # U+2502 Box Drawings Light Vertical
@@ -208,9 +208,7 @@ def main(argv=None):
         encoding = None  # will default to utf-8
 
     try:
-        out_filename = argv[
-            3
-        ]  # due to way read_file_write_out() reads entire file, this can be the same filename as input
+        out_filename = argv[3]  # due to way read_file_write_out() reads entire file, this can be the same filename as input
         if out_filename == '-u':
             # use input filename as output
             out_filename = filename

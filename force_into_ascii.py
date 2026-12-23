@@ -17,6 +17,7 @@ from force_into_utf8 import treat_as_cp1252_handler
 
 is_py3 = sys.version_info >= (3,)
 
+
 def main(argv=None):
     if argv is None:
         argv = sys.argv
@@ -51,7 +52,9 @@ def main(argv=None):
 
     if out_filename:
         hacked_data = hacked_data.encode('us-ascii')  # moment of truth sanity check time
-        f = open(out_filename, 'wb')  # May not be be 100% clean ascii now, assume default encoding ()almost certainly utf-8) is fine (which will also allow unmapped non-ascii characters to write to disk)
+        f = open(
+            out_filename, 'wb'
+        )  # May not be be 100% clean ascii now, assume default encoding ()almost certainly utf-8) is fine (which will also allow unmapped non-ascii characters to write to disk)
         f.write(hacked_data)
         f.close()
     else:
