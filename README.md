@@ -94,3 +94,99 @@ Sample output non ASCII:
     env FILE_ENCODING=us-ascii DO_NOT_STOP=true ./validate_utf8.py
     env FILE_ENCODING=us-ascii DO_NOT_STOP=true ./validate_utf8.py  README.md  validate_utf8.py
 
+Command line flags (these take precedence over the `FILE_ENCODING`, `STOP_ON_BAD_ENCODING` and `DO_NOT_STOP` environment variables):
+
+    ./validate_utf8.py --help
+    ./validate_utf8.py --encoding us-ascii --no-stop
+    ./validate_utf8.py -e us-ascii --stop-on-bad-encoding
+    ./validate_utf8.py --no-stop README.md validate_utf8.py
+
+  * `-e`, `--encoding ENCODING` - encoding to validate against, default `utf-8`
+  * `--stop-on-bad-encoding` - stop at the first bad file (re-raises the decode error)
+  * `--no-stop` (alias `--do-not-stop`) - keep going and report the bad file count at the end (this is the default)
+
+Default behavior is unchanged: a plain `./validate_utf8.py` recursively checks the current directory and does NOT stop on the first bad file.
+
+## Development / linting
+
+Optional developer tooling. The tools themselves are plain executables, **no virtual env is needed** -
+`ruff` and `prek` are both self-contained native binaries.
+
+### Prerequisites
+
+Both are single-file executables, manually installed (the pre-commit config deliberately does NOT download them,
+see the comment on the `repo: local` block). Grab them from:
+
+  * ruff - https://github.com/astral-sh/ruff/releases
+  * prek - https://github.com/j178/prek/releases
+
+Then put both `ruff.exe` and `prek.exe` somewhere on `PATH`, for example:
+
+    mkdir -p ~/bin
+    cp ruff.exe prek.exe ~/bin/
+
+No venv, and no `pip install` required - the exes do not import Python. Verify with:
+
+    ruff --version
+    prek --version
+
+### Installing the git hooks
+
+The hooks are NOT active in a fresh clone. Enable them once per clone:
+
+    prek install
+
+`default_install_hook_types` is `[pre-commit, pre-push]`, so this installs both stages; the explicit
+`--hook-type pre-commit --hook-type pre-push` flags shown in `.pre-commit-config.yaml` are only needed to override that.
+
+### Running the checks
+
+    prek run                 # changed/staged files
+    prek run --all-files     # everything
+    prek run -vvv            # verbose tracing (log always written to ~/.cache/prek/prek.log)
+
+To run the linters directly:
+
+    ruff check .
+    ruff format --check .    # or: ruff format .   to fix
+    ruff check --fix .       # applies the safe automatic fixes
+
+Config lives in `ruff.toml` (`line-length = 130`, `target-version = "py37"`, single quotes).
+
+### Notes and caveats
+
+  * The `repo: builtin` block is a prek extension and is NOT understood by upstream pre-commit, so prek is required
+    despite the "pre-commit ONLY for backwards compat" comments.
+  * The ruff hooks use `language: system` with `entry: ruff format`, so ruff must be on `PATH` or the hook fails.
+    They are currently marked "not to be enforced yet" and the `ruff check` lint hook is commented out.
+  * On Microsoft Windows, prek 0.4.4 erroneously flags `check-shebang-scripts-are-executable`
+    (https://github.com/j178/prek/issues/2213). If a newer prek still trips on it, skip just that hook:
+
+        SKIP=check-shebang-scripts-are-executable prek run --all-files
+
+    or persist it with `export SKIP=check-shebang-scripts-are-executable`.
+  * As of writing the code base is not lint-clean (`ruff check .` reports errors and several files would be
+    reformatted), which is why those hooks are not enforced yet.
+  * Cache/log locations are outside version control: ruff writes `.ruff_cache/` (it drops its own `.gitignore`
+    inside, so it is ignored automatically) and prek writes `~/.cache/prek/prek.log`.
+
+### Encoding hazard - README.md is intentionally NOT utf-8
+
+This file is deliberately cp1252 encoded (see the `# -*- coding: cp-1252 -*-` marker near the top, and note that it
+doubles as the sample non-ASCII file for the examples above). It contains raw `0x80` (euro) and `0xa9` (copyright)
+bytes that are NOT valid utf-8, by design.
+
+That means the usual "read the file as text, change a string, write it back" round trip will silently corrupt it:
+each of those bytes decodes to U+FFFD and re-encodes as the 3 byte sequence `EF BF BD`, so the damage is lossy and
+spreads to the whole file even if you only edited an unrelated ASCII line. Use `./validate_utf8.py README.md` to see
+the current state - it is expected to report this file as not utf-8.
+
+When editing, preserve the bytes: append or patch in binary mode rather than rewriting the file as text, and prefer
+ASCII-only content for anything new. After editing, sanity check with:
+
+    ./validate_utf8.py README.md     # still reports "not utf-8", as expected
+    git diff README.md               # should show ONLY your intended lines
+
+If `git diff` shows unrelated Euro / Copyright lines changing, the round trip corrupted the file - restore it with
+`git checkout -- README.md` and redo the edit byte safely.
+
