@@ -16,6 +16,7 @@ Ideas:
      * assuming not already at EOF
 """
 
+import argparse
 import glob
 import os
 import sys
@@ -116,6 +117,9 @@ def per_file_function_callback(full_path, extra_params_dict=None):
         extra_params_dict['counter'] += 1
 
 
+# Defaults come from the environment, command line flags (if any) override them
+# in main(). Environment variable semantics are unchanged: present and non-empty
+# means set.
 stop_on_invalid_encoding = False
 if os.environ.get('STOP_ON_BAD_ENCODING'):
     stop_on_invalid_encoding = True
@@ -157,8 +161,11 @@ def main(argv=None):
 
     When called with no parameters will **recursively** search current path for *.md and *.txt files (see `extensions_to_check`) and check if they are valid utf-8.
       * Some directories will be ignored (for example .git), see `ignore_directory_list` for more details.
-      * File scan will STOP on first "bad" file, unless operating system variable `DO_NOT_STOP` is set (to anything).
-      * File encodigng to check can be specified via operating system environment variable `FILE_ENCODING`, example:
+      * By default the file scan does NOT stop on the first "bad" file, it carries on and reports a count at the end.
+      * Use `--stop-on-bad-encoding` (or operating system environment variable `STOP_ON_BAD_ENCODING`) to STOP on the first bad file.
+      * Use `--no-stop` (or operating system environment variable `DO_NOT_STOP`) to force carry on, overrides `STOP_ON_BAD_ENCODING`.
+      * Encoding to check can be specified with `--encoding` (or operating system environment variable `FILE_ENCODING`).
+      * Command line flags take precedence over environment variables.
     examples:
 
         env FILE_ENCODING=us-ascii ./validate_utf8.py
@@ -170,6 +177,9 @@ def main(argv=None):
         set FILE_ENCODING=us-ascii
         py -3 validate_utf8.py
 
+        py -3 validate_utf8.py --encoding us-ascii --no-stop
+        py -3 validate_utf8.py -e us-ascii --stop-on-bad-encoding
+
     With Parameters
         validate_utf8.py pattern1 [pattern2]
 
@@ -179,12 +189,59 @@ def main(argv=None):
         validate_utf8.py *.md *.txt
     NOTE this is NOT recursive (see no parameter mode)
     """
+    global stop_on_invalid_encoding
+    global file_encoding
+
+    parser = argparse.ArgumentParser(
+        prog='validate_utf8.py',
+        description='Check that files are valid in the expected encoding (default utf-8).',
+        epilog='With no file patterns, recursively checks *.md and *.txt in the current directory. '
+        'With file patterns, checks only those files (not recursive). '
+        'Flags take precedence over the FILE_ENCODING, STOP_ON_BAD_ENCODING and DO_NOT_STOP environment variables.',
+    )
+    parser.add_argument(
+        'patterns',
+        nargs='*',
+        metavar='PATTERN',
+        help='file names or wild card patterns to check (not recursive); omit to recursively scan the current directory',
+    )
+    parser.add_argument(
+        '-e',
+        '--encoding',
+        metavar='ENCODING',
+        default=None,
+        help='encoding to validate against, default utf-8 (environment variable FILE_ENCODING)',
+    )
+    stop_group = parser.add_mutually_exclusive_group()
+    stop_group.add_argument(
+        '--stop-on-bad-encoding',
+        dest='stop_on_bad_encoding',
+        action='store_const',
+        const=True,
+        default=None,
+        help='stop at the first file that fails to decode (environment variable STOP_ON_BAD_ENCODING)',
+    )
+    stop_group.add_argument(
+        '--no-stop',
+        '--do-not-stop',
+        dest='stop_on_bad_encoding',
+        action='store_const',
+        const=False,
+        help='carry on after a bad file and report a total count at the end (environment variable DO_NOT_STOP)',
+    )
+    args = parser.parse_args(argv[1:])
+
+    if args.encoding is not None:
+        file_encoding = args.encoding
+    if args.stop_on_bad_encoding is not None:
+        stop_on_invalid_encoding = args.stop_on_bad_encoding
+
     if is_win:
         filenames = []
-        for filename_pattern in argv[1:]:
+        for filename_pattern in args.patterns:
             filenames += glob.glob(filename_pattern)
     else:
-        filenames = argv[1:]
+        filenames = args.patterns
 
     # doit()
     # ./validate_utf8.py  *.md *.txt
