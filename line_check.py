@@ -37,7 +37,7 @@ def main(argv=None):
             filename_pattern = '*'
 
     nl_bytes = '\n'.encode(expect_encoding)
-    ll_bytes = '\r'.encode(expect_encoding)
+    # ll_bytes = '\r'.encode(expect_encoding)  # in case we need it
 
     for filename in glob.glob(filename_pattern):
         print('%s:' % filename)
