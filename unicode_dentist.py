@@ -42,7 +42,11 @@ def function_arg_list(object):
     """Simplistic method/function argument lister, returns list of strings.
     Ignores "self" for object methods.
     """
-    function_args = inspect.getargspec(object)[0]
+    if IS_PY2:
+        function_args = inspect.getargspec(object)[0]
+    else:
+        # inspect.getargspec() was removed in Python 3.11
+        function_args = inspect.getfullargspec(object)[0]
     if inspect.ismethod(object):
         function_args = function_args[1:]  ## ignore first argument, we assume it is "self"
     return function_args
