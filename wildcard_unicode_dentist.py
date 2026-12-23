@@ -12,9 +12,8 @@
 # Encoding is used for display BUT it only really works for Single Byte encodings.
 #
 
-import os
-import sys
 import glob
+import sys
 
 import unicode_dentist
 

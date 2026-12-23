@@ -5,9 +5,7 @@
 """See asciinator.py"""
 
 import codecs
-import os
 import sys
-
 
 is_py3 = sys.version_info >= (3,)
 

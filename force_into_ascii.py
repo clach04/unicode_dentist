@@ -7,13 +7,10 @@
 """
 
 import codecs
-import os
 import sys
 
 import asciinator
-import force_into_utf8
 from force_into_utf8 import treat_as_cp1252_handler
-
 
 is_py3 = sys.version_info >= (3,)
 
