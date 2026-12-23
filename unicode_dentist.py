@@ -12,8 +12,6 @@
 
 import os
 import sys
-import cgi
-import urllib
 import webbrowser
 
 IS_PY2 = sys.version_info[0] == 2
