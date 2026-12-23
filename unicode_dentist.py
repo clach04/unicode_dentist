@@ -239,7 +239,7 @@ class Root(object):
     def index(self, string_data=None, expect_encoding='latin1'):
         if None in [string_data]:  # if None in all kwargs
             # from http://aspn.activestate.com/ASPN/Cookbook/Python/Recipe/66062
-            this_function_name = sys._getframe().f_code.co_name
+            # this_function_name = sys._getframe().f_code.co_name
             # this_function = getattr(self, this_function_name)
             # __result += form_gen(function_object=this_function, default_values=locals())
             __result = """<title>Unicode Dentist<title>
