@@ -7,3 +7,13 @@ quote-style = "single"
 # README.md is intentionally cp1252 (a test fixture for validate_utf8.py),
 # so ruff cannot decode it - it reads .md files to format python code fences.
 exclude = ["README.md"]
+
+[lint]
+# Deliberately an allowlist, not ruff's defaults. ruff's lowest target-version
+# is py37, so it cannot know these files still support Python 2.7 and will
+# propose py2-breaking fixes: UP004 (class X(object) -> class X: makes an
+# old-style class under py2) and UP009 (dropping the utf-8 coding line).
+# UP031/SIM115 are style/resource churn on already-tested code - left out.
+# These are the real-bug rules: unused imports/vars, no-op expressions,
+# bad env var defaults, plus import sorting.
+select = ["I001", "F401", "F841", "B018", "PLW1508"]

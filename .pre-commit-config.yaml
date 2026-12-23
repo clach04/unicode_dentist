@@ -56,13 +56,14 @@ repos:
   - repo: local
     # Manually install https://github.com/astral-sh/ruff rather than using download repos
     hooks:
-      #- id: lint-py  # currently a test, not to be enforced yet
-      #  name: Lint (py)
-      #  language: system
-      #  entry: ruff check
-      #  #files: ^src/
-      #  #files: *.py
-      #  types: [python]
+      # Lint at pre-push: the enforcement gate. Rules are allowlisted in
+      # ruff.toml [lint] select so py2-breaking and churn rules are excluded.
+      - id: lint-py
+        name: Lint (py)
+        stages: [pre-push]
+        language: system
+        entry: ruff check
+        types: [python]
       - id: ruff-format-fix  # currently a test, not to be enforced yet
         name: ruff-format-fix (py)
         stages: [pre-push]
