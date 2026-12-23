@@ -3,7 +3,7 @@
 # vim:ts=4:sw=4:softtabstop=4:smarttab:expandtab
 #
 """See asciinator.py and force_into_utf8.py
-"Force" (where possible) into 7-bit us-ascii, this will allow some non-ascii cahracters to be emitted - USE_ELINKS will catch more characters
+"Force" (where possible) into 7-bit us-ascii, this will allow some non-ascii characters to be emitted - USE_ELINKS will catch more characters
 """
 
 import codecs
