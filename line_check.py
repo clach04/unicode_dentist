@@ -26,9 +26,6 @@ def main(argv=None):
     expect_encoding = 'us-ascii'
     filename_pattern = '*'
 
-    guess_encoding = 'cp1252'
-    guess_encoding = 'utf-8'
-
     if len(argv) > 1:
         # Assume filename and optional encoding
         # no need for web server mode (file mode it more reliable, we have the raw bytes)

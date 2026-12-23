@@ -215,9 +215,8 @@ def find_non_ascii(line_obj, expected_encoding=None, filename=None):
         result.append('=' * 65)
         result.append('')
 
-    word_list = dumb_word_split(line)
-
     """
+    word_list = dumb_word_split(line)
     word_count = 0
     print('debug', repr(line))
     for temp_word in word_list:
