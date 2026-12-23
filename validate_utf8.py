@@ -136,7 +136,7 @@ def check_file(filename):
     # print('%r' % d[offset - 10:offset + 10])
     # import pdb; pdb.set_trace()
     try:
-        s = d.decode(file_encoding)
+        d.decode(file_encoding)  # check file
     except UnicodeDecodeError:
         global global_bad_file_counter
         global_bad_file_counter += 1
