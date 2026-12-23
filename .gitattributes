@@ -1,0 +1,4 @@
+# Keep README.md byte-exact: it is intentionally cp1252 and doubles as a
+# test fixture for validate_utf8.py. Pin the working-tree line ending so
+# core.autocrlf cannot ever rewrite it.
+README.md text eol=crlf
