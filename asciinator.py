@@ -7,6 +7,9 @@ replace standard 7-bit US-ASCII characters with "pretty" characters that are not
 
 Find them and destroy them!
 
+The default mappings also turn mathematical font variants of Latin letters
+and digits (bold, italic, monospace, etc.) back into plain ASCII.
+
 Sample Usage:
 
     python asciinator.py FILENAME
@@ -24,8 +27,12 @@ Ideas:
             See force_into_utf8.py
 """
 
+from __future__ import unicode_literals
+
 import os
+import re
 import sys
+import unicodedata
 
 # import pdb ; pdb.set_trace()
 # http://jwilk.net/software/python-elinks
@@ -108,12 +115,67 @@ elif os.environ.get('NO_HTML', True):  # noqa: PLW1508 - bool sentinel reads cle
     # global_mappings_dict[] =
 
 
+def _narrow_math_alphabet():
+    """On narrow Python 2 builds lookup() handles pairs, but decomposition() does not."""
+    variants = {}
+    styles = (
+        'BOLD',
+        'ITALIC',
+        'BOLD ITALIC',
+        'SCRIPT',
+        'BOLD SCRIPT',
+        'FRAKTUR',
+        'BOLD FRAKTUR',
+        'DOUBLE-STRUCK',
+        'SANS-SERIF',
+        'SANS-SERIF BOLD',
+        'SANS-SERIF ITALIC',
+        'SANS-SERIF BOLD ITALIC',
+        'MONOSPACE',
+    )
+    for plain in 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789':
+        name = unicodedata.name(plain).replace('LATIN ', '').replace('LETTER ', '')
+        for style in styles:
+            try:
+                variants[unicodedata.lookup('MATHEMATICAL %s %s' % (style, name))] = plain
+            except KeyError:
+                # Some letters predate the block, and only some styles have digits.
+                pass
+    return variants
+
+
+# Include the older Letterlike Symbols used to complete the mathematical alphabets.
+if sys.maxunicode == 0xFFFF:
+    _font_pattern = re.compile('[\u2100-\u214f]|\ud835[\udc00-\udfff]')
+    _narrow_variants = _narrow_math_alphabet()
+else:
+    _font_pattern = re.compile('[\u2100-\u214f\U0001d400-\U0001d7ff]')
+
+
+def _plain_font(match):
+    """Strip font styling only when the underlying character is an ASCII letter or digit."""
+    char = match.group()
+    if len(char) == 2:
+        return _narrow_variants.get(char, char)
+    # Keep the information symbol (often followed by an emoji variation selector).
+    if char != '\u2139' and unicodedata.decomposition(char).startswith('<font> '):
+        plain = unicodedata.normalize('NFKC', char)
+        if len(plain) == 1 and ord(plain) < 128 and plain.isalnum():
+            return plain
+    return char
+
+
 def my_simple_asciinator(in_str, mappings_dict=None):
     """Simple replacement of limited number of characters.
+
+    Supplying a custom mapping bypasses the default font conversions.
 
     @param in_str should already be a Unicode string type (NOTE this is NOT asserted/checked/enforced)
     """
     mappings_dict = mappings_dict or global_mappings_dict
+
+    if mappings_dict is global_mappings_dict:
+        in_str = _font_pattern.sub(_plain_font, in_str)
 
     if elinks:
         result = in_str.encode('us-ascii', 'elinks')  # NOTE requires elinks import above to succeed
